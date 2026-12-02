@@ -452,6 +452,26 @@ app.post('/api/reports', (req, res) => {
 // ---- 健康检查 ----
 app.get('/api/health', (req, res) => res.json({ ok: true, time: now() }));
 
+// ---- 管理员视图（密码保护，仅用于查看访客提交的数据）----
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '666666';
+
+app.get('/api/admin/state', (req, res) => {
+  if ((req.headers['x-admin-password'] || '') !== ADMIN_PASSWORD) {
+    return res.status(401).json({ error: '管理员密码错误' });
+  }
+  const all = (sql) => db.prepare(sql).all();
+  res.json({
+    applications: all('SELECT a.*, u.phone AS user_phone FROM applications a LEFT JOIN users u ON u.id = a.user_id ORDER BY a.rowid DESC'),
+    messages: all('SELECT m.*, u.phone AS user_phone FROM messages m LEFT JOIN users u ON u.id = m.user_id ORDER BY m.rowid DESC'),
+    bookings: all('SELECT b.*, u.phone AS user_phone FROM bookings b LEFT JOIN users u ON u.id = b.user_id ORDER BY b.rowid DESC'),
+    supports: all('SELECT s.*, u.phone AS user_phone FROM supports s LEFT JOIN users u ON u.id = s.user_id ORDER BY s.rowid DESC'),
+    reports: all('SELECT r.*, u.phone AS user_phone FROM reports r LEFT JOIN users u ON u.id = r.user_id ORDER BY r.rowid DESC'),
+    users: all('SELECT id, phone, name, created_at FROM users ORDER BY rowid DESC'),
+  });
+});
+
+app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, '..', 'admin.html')));
+
 // ---- 静态托管（前端）与兜底 ----
 app.use('/api', (req, res) => res.status(404).json({ error: '接口不存在' }));
 
