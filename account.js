@@ -94,7 +94,7 @@ function renderLogin(encodedDestination) {
   const resendLeft = Math.ceil((codeResendUntil - Date.now()) / 1000);
   const sendButton = '<button type="button" class="secondary" data-action="send-code"' + (resendLeft > 0 ? ' disabled' : '') + '>' + (resendLeft > 0 ? '重新发送(' + resendLeft + 's)' : '发送验证码') + '</button>';
   return '<section class="route wrap"><div class="crumb">' + link('#home','首页','') + '<span>/</span>登录</div><div class="auth-grid"><div class="auth-art"><img src="assets/window-cats.webp" alt="" width="1200" height="900"></div><div class="auth-copy"><h1 tabindex="-1">登录猫良</h1>' + para(context) +
-    '<p class="note">开发模式：验证码会显示在后端控制台，不会真实发送短信。</p>' +
+    '<p class="note">开发模式：点「发送验证码」后，验证码会直接显示在下面，不会真实发送短信。</p><p id="dev-code" style="font-weight:700;font-size:16px;color:#303e63;background:#f0ece0;border:1px dashed #deb575;border-radius:8px;padding:8px 12px;margin:8px 0;min-height:20px"></p>' +
     '<form class="site-form" data-form="login" data-item="' + esc(next) + '">' +
     input('手机号','phone','type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="请输入手机号" value="' + esc(savedPhone) + '" required') +
     '<div class="inline-row">' + sendButton + '</div>' +
@@ -147,7 +147,10 @@ const accountActions = {
     localStorage.setItem('maoliang-phone', phone);
     errorEl.textContent = '';
     api.request('POST', '/auth/send-code', { phone }).then((data) => {
-      notify('验证码：' + (data && data.devCode ? data.devCode : '见后端控制台'));
+      const devCode = data && data.devCode ? data.devCode : '见后端控制台';
+      const el = document.querySelector('#dev-code');
+      if (el) el.textContent = '你的验证码：' + devCode;
+      notify('验证码：' + devCode);
       startCountdown();
     }).catch(error => {
       errorEl.textContent = error.offline ? '无法连接服务器，请确认后端已启动。' : error.message;
