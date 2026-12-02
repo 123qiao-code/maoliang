@@ -180,7 +180,7 @@ function renderAdopt(item, action, filtered) {
   if (action === 'apply') {
     const existing = state.applications.find(record => record.item === item);
     if (existing) {
-      return shell('领养申请','申请已保存','这是一条本机演示记录。',group('申请进度',tag('已保存 · 演示') + '<dl class="fact-list">' + meta('猫咪',cat.name) + meta('填写日期',existing.date) + meta('称呼',existing.name) + '</dl>' + para(existing.plan) + '<div class="actions">' + link('#inbox','查看消息与进度') + '</div>'),back);
+      return shell('领养申请','申请已保存','申请已提交，送养方处理后会更新状态。',group('申请进度',tag(existing.status || '待处理') + '<dl class="fact-list">' + meta('猫咪',cat.name) + meta('填写日期',existing.date) + meta('称呼',existing.name) + '</dl>' + para(existing.plan) + '<div class="actions">' + link('#inbox','查看消息与进度') + '</div>'),back);
     }
     return shell('领养申请','申请领养' + esc(cat.name),'请使用示例资料，填写你会怎样为小猫准备新家。',group('领养信息',form('apply',item,input('称呼','name','required maxlength="24" autocomplete="name"') + input('示例联系方式','contact','required maxlength="60" placeholder="例如：演示联系人"') + input('所在城市（选填）','city','maxlength="40"') + select('同住人是否知情','household',['暂未沟通','已经知情','独自居住']) + area('居住环境和照护安排','plan','required maxlength="500"') + '<label class="check"><input name="consent" type="checkbox" required>我已阅读送养条件。</label>','保存演示申请')),back);
   }

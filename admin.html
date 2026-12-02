@@ -22,6 +22,13 @@
   th { color:#8a8578; font-weight:600; white-space:nowrap; }
   .empty { color:#999; padding:10px 0; }
   .hint { color:#999; font-size:13px; margin-bottom:20px; }
+  .pill { display:inline-block; border-radius:99px; padding:2px 10px; font-size:13px; white-space:nowrap; }
+  .pill.pending { background:#f4ead0; color:#8a6d3b; }
+  .pill.ok { background:#e6f4e6; color:#2e7d32; }
+  .pill.no { background:#fbe9e9; color:#c62828; }
+  .mini { padding:4px 12px; border-radius:6px; cursor:pointer; font-size:13px; margin-right:6px; background:#fff; }
+  .mini.ok { border:1px solid #2e7d32; color:#2e7d32; }
+  .mini.no { border:1px solid #c62828; color:#c62828; }
 </style>
 </head>
 <body>
@@ -31,7 +38,7 @@
     <input id="pw" type="password" placeholder="管理员密码" style="width:200px">
     <button onclick="load()">查看提交数据</button>
   </div>
-  <div class="hint">密码验证通过后才会显示数据。每次重新部署会清空数据库（免费版临时磁盘）。</div>
+  <div class="hint">密码验证通过后才会显示数据。领养申请可在此「通过 / 拒绝」，结果会同步到申请人那边。每次重新部署会清空数据库（免费版临时磁盘）。</div>
   <div id="out"></div>
 </main>
 <script>
@@ -39,6 +46,18 @@ const PW_KEY = 'maoliang-admin-pw';
 let password = sessionStorage.getItem(PW_KEY) || '';
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function pill(status){
+  const s = status || '待处理';
+  const cls = s === '已通过' ? 'ok' : s === '已拒绝' ? 'no' : 'pending';
+  return '<span class="pill '+cls+'">'+esc(s)+'</span>';
+}
+
+function appActions(r){
+  const id = esc(r.id);
+  return '<button class="mini ok" onclick="setStatus(\''+id+'\',\'已通过\')">通过</button>' +
+         '<button class="mini no" onclick="setStatus(\''+id+'\',\'已拒绝\')">拒绝</button>';
+}
 
 function table(title, rows, cols, emptyText){
   let html = '<section><h2>'+title+' <span class="badge">'+rows.length+' 条</span></h2>';
@@ -48,7 +67,9 @@ function table(title, rows, cols, emptyText){
   html += '</tr></thead><tbody>';
   for(const r of rows){
     html += '<tr>';
-    for(const c of cols){ html += '<td>'+esc(c.fn ? c.fn(r) : r[c.key])+'</td>'; }
+    for(const c of cols){
+      html += '<td>' + (c.raw ? c.fn(r) : esc(c.fn ? c.fn(r) : r[c.key])) + '</td>';
+    }
     html += '</tr>';
   }
   html += '</tbody></table></div></section>';
@@ -61,7 +82,8 @@ function render(d){
   html += table('领养申请', d.applications, [
     {label:'猫咪', key:'cat_name'}, {label:'申请人', key:'name'}, {label:'联系方式', key:'contact'},
     {label:'城市', key:'city'}, {label:'家庭情况', key:'household'}, {label:'领养计划', key:'plan'},
-    {label:'日期', key:'date'}, {label:'提交账号', fn:phone}
+    {label:'日期', key:'date'}, {label:'提交账号', fn:phone},
+    {label:'状态', raw:true, fn:r=>pill(r.status)}, {label:'操作', raw:true, fn:appActions}
   ], '暂无领养申请');
   html += table('活动预约', d.bookings, [
     {label:'活动', key:'title'}, {label:'姓名', key:'name'}, {label:'年龄', key:'age'}, {label:'联系方式', key:'contact'},
@@ -93,6 +115,18 @@ async function load(){
   const d = await res.json();
   sessionStorage.setItem(PW_KEY, password);
   render(d);
+}
+
+async function setStatus(id, status){
+  if(!password){ alert('请先输入管理员密码'); return; }
+  const res = await fetch('/api/admin/applications/'+id, {
+    method:'PATCH',
+    headers:{ 'Content-Type':'application/json', 'X-Admin-Password': password },
+    body: JSON.stringify({ status })
+  });
+  if(res.status === 401){ alert('密码错误'); sessionStorage.removeItem(PW_KEY); password=''; return; }
+  if(!res.ok){ alert('操作失败'); return; }
+  load();
 }
 if(password) load();
 </script>

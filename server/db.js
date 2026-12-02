@@ -208,6 +208,12 @@ if (!sessionColumns.includes('expires_at')) {
   db.exec('ALTER TABLE sessions ADD COLUMN expires_at INTEGER NOT NULL DEFAULT 0');
 }
 
+// 迁移：applications 表新增 status 列（审批状态：待处理 / 已通过 / 已拒绝）
+const appColumns = db.prepare('PRAGMA table_info(applications)').all().map(c => c.name);
+if (!appColumns.includes('status')) {
+  db.exec("ALTER TABLE applications ADD COLUMN status TEXT NOT NULL DEFAULT '待处理'");
+}
+
 function seedIfEmpty() {
   const count = db.prepare('SELECT COUNT(*) AS n FROM cats').get().n;
   if (count > 0) return;

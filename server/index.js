@@ -81,7 +81,7 @@ function userState(userId) {
   const favorites = db.prepare('SELECT cat_id FROM favorites WHERE user_id = ?').all(userId).map(r => r.cat_id);
   const applications = db.prepare('SELECT * FROM applications WHERE user_id = ? ORDER BY date DESC').all(userId).map(r => ({
     item: r.cat_id, cat: r.cat_name, name: r.name, contact: r.contact,
-    city: r.city, household: r.household, plan: r.plan, date: r.date,
+    city: r.city, household: r.household, plan: r.plan, date: r.date, status: r.status || '待处理',
   }));
   const bookings = db.prepare('SELECT * FROM bookings WHERE user_id = ? ORDER BY date DESC').all(userId).map(r => ({
     id: r.id, item: r.event_id, title: r.title, name: r.name, age: r.age,
@@ -161,7 +161,7 @@ app.post('/api/auth/send-code', (req, res) => {
     'INSERT INTO verification_codes (phone, code, expires_at, attempts, created_at) VALUES (?,?,?,0,?) ON CONFLICT(phone) DO UPDATE SET code=excluded.code, expires_at=excluded.expires_at, attempts=0, created_at=excluded.created_at'
   ).run(phone, code, nowMs + CODE_TTL_MS, nowMs);
   sendVerificationCode(phone, code).catch(err => console.error('验证码发送失败：', err));
-  res.json({ ok: true });
+  res.json({ ok: true, devCode: code });
 });
 
 app.post('/api/auth/login', (req, res) => {
@@ -468,6 +468,18 @@ app.get('/api/admin/state', (req, res) => {
     reports: all('SELECT r.*, u.phone AS user_phone FROM reports r LEFT JOIN users u ON u.id = r.user_id ORDER BY r.rowid DESC'),
     users: all('SELECT id, phone, name, created_at FROM users ORDER BY rowid DESC'),
   });
+});
+
+app.patch('/api/admin/applications/:id', (req, res) => {
+  if ((req.headers['x-admin-password'] || '') !== ADMIN_PASSWORD) {
+    return res.status(401).json({ error: '管理员密码错误' });
+  }
+  const status = String(req.body?.status || '');
+  if (!['待处理', '已通过', '已拒绝'].includes(status)) return res.status(400).json({ error: '状态无效' });
+  const record = db.prepare('SELECT * FROM applications WHERE id = ?').get(req.params.id);
+  if (!record) return res.status(404).json({ error: '申请不存在' });
+  db.prepare('UPDATE applications SET status = ? WHERE id = ?').run(status, record.id);
+  res.json({ id: record.id, status });
 });
 
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, '..', 'admin.html')));

@@ -146,8 +146,8 @@ const accountActions = {
     if (phoneInput) phoneInput.value = phone;
     localStorage.setItem('maoliang-phone', phone);
     errorEl.textContent = '';
-    api.request('POST', '/auth/send-code', { phone }).then(() => {
-      notify('验证码已发送（开发模式：见后端控制台）');
+    api.request('POST', '/auth/send-code', { phone }).then((data) => {
+      notify('验证码：' + (data && data.devCode ? data.devCode : '见后端控制台'));
       startCountdown();
     }).catch(error => {
       errorEl.textContent = error.offline ? '无法连接服务器，请确认后端已启动。' : error.message;
@@ -170,7 +170,7 @@ function accountContent(section) {
   const favorites = state.favorites.map(item => find(allCats(),item)).filter(Boolean);
   const sections = {
     overview:['总览','<div class="account-summary">' + [['applications','领养申请'],['bookings','活动预约'],['supports','云养记录']].map(([key,label]) => '<a href="#me/' + key + '"><strong>' + state[key].length + '</strong>' + label + '</a>').join('') + '</div>' + group('参与记录',para('在这里查看已保存的申请、活动、模拟资助和会话。') + '<div class="actions">' + link('#inbox','消息与进度') + link('#tracker','照护手账') + link('#report','发现记录') + '</div>')],
-    applications:['领养申请',group('我的申请',records(state.applications.map(record => esc(record.cat + ' · ' + record.date + ' · 演示已保存') + link(joinPath('adopt',record.item,'apply'),'查看进度','text-button')),'暂无领养申请。') + link('#adopt','认识待领养小猫','text-button'))],
+    applications:['领养申请',group('我的申请',records(state.applications.map(record => esc(record.cat + ' · ' + record.date + ' · ' + (record.status || '待处理')) + link(joinPath('adopt',record.item,'apply'),'查看进度','text-button')),'暂无领养申请。') + link('#adopt','认识待领养小猫','text-button'))],
     bookings:['活动预约',group('我的预约',records(state.bookings.map(record => link(joinPath('events',record.item,'book'),esc(record.title + ' · ' + record.slot),'text-button') + btn('cancel-booking',record.id,'取消预约')),'暂无活动预约。'))],
     supports:['云养记录',group('我的云养',records(state.supports.map(record => esc(record.cat + ' · ' + record.purpose + ' · ¥' + money(record.amount)) + link(joinPath('receipt',record.id),'查看凭证','text-button')),'暂无模拟资助。'))],
     favorites:['我的收藏',group('收藏的小猫',records(favorites.map(cat => link(joinPath('adopt',cat.id),esc(cat.name),'text-button')),'暂无收藏。'))],
