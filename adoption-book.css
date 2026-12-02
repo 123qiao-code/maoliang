@@ -1,0 +1,185 @@
+.adoption-book {
+  --book-paper: #fffbf1;
+  --book-cover: #8894aa;
+  --book-ink: #403f54;
+  --book-tape: #e8c58b;
+  width: min(100%, 988px);
+  margin: 24px auto 12px;
+}
+.adoption-book[data-adopt-page="1"] { --book-tape: #c8d2ac; }
+.adoption-book[data-adopt-page="2"] { --book-tape: #efc295; }
+.adoption-book[data-adopt-page="3"] { --book-tape: #c9c5e6; }
+.adoption-book[data-adopt-page="4"] { --book-tape: #d9dba1; }
+
+.adoption-book-heading { margin: 0 4px 13px; }
+.adoption-book-heading h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
+.adoption-book-tip { margin-top: 3px; color: var(--muted); }
+.adoption-book-mouse-tip { display: none; }
+
+.adoption-book-frame {
+  position: relative;
+  isolation: isolate;
+  perspective: 1700px;
+  border: 8px solid var(--book-cover);
+  border-bottom-width: 12px;
+  border-radius: 24px 27px 21px 24px;
+  background: var(--book-paper);
+  box-shadow: 0 2px #68768d, 0 6px #b3bac2, 0 13px 28px #29334d1e;
+}
+.adoption-book-spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  min-height: 350px;
+  border-radius: 15px 18px 15px 17px;
+  color: var(--book-ink);
+}
+.adoption-book-copy, .adoption-book-portrait, .adoption-book-turn-back {
+  background: url(assets/paper-grain-alpha.webp), var(--book-paper);
+}
+.adoption-book-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: clamp(23px, 4.1vw, 55px);
+  border-radius: 15px 4px 0 14px;
+  background-image:
+    url(assets/garden/daisies.webp),
+    linear-gradient(to left, #65536123, transparent 8%),
+    url(assets/paper-grain-alpha.webp);
+  background-position: right 14px bottom 12px, center, center;
+  background-size: clamp(52px,8vw,104px) auto, auto, auto;
+  background-repeat: no-repeat, no-repeat, repeat;
+}
+.adoption-book-code { color: #635c67; font-size: .84rem; letter-spacing: .035em; }
+.adoption-book-copy h3 { margin-block: 5px 13px; color: var(--ink); font-size: clamp(1.85rem, 4vw, 3.1rem); }
+.adoption-book-copy .long-text { max-width: 24em; line-height: 1.75; }
+.adoption-book-traits {
+  display: flex;
+  align-items: flex-start;
+  align-self: flex-start;
+  gap: 7px;
+  max-width: 77%;
+  margin-top: 15px;
+  padding: 6px 10px;
+  border-radius: 8px 12px 9px 11px;
+  background: #ede9e0;
+  color: #4e4952;
+  font-size: .84rem;
+}
+.adoption-book-traits .spring-icon { margin-top: .2em; }
+.adoption-book-portrait {
+  min-width: 0;
+  padding: clamp(19px, 3.5vw, 43px) clamp(27px, 4vw, 48px) 21px clamp(22px, 3.8vw, 42px);
+  display: grid;
+  align-items: center;
+  border-radius: 4px 18px 15px 0;
+  background-image: linear-gradient(to right, #65536124, transparent 9%), url(assets/paper-grain-alpha.webp);
+}
+.adoption-book-photo {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 9px 10px;
+  border: 1px solid #ded3c1;
+  border-radius: 8px 11px 9px 6px;
+  background: #fffdf6;
+  box-shadow: 2px 4px 9px #493c3620;
+  rotate: 2deg;
+}
+.adoption-book-photo::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 35%;
+  z-index: 1;
+  width: 30%;
+  height: 22px;
+  background: var(--book-tape);
+  opacity: .85;
+  rotate: -8deg;
+  border-radius: 3px 1px 5px 2px;
+  pointer-events: none;
+}
+.adoption-book-photo .picture { width: 100%; aspect-ratio: 1.44; border-radius: 5px; }
+.adoption-book-photo img { object-fit: cover; }
+.adoption-book-photo span.motion-label { color: var(--accent-hover); font-size: .88rem; font-weight: 700; }
+.adoption-book-photo .demo-picture-label { right: 7px; bottom: 6px; }
+.adoption-book-photo:hover { border-color: var(--control-border); }
+
+.adoption-book-edge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: none;
+  align-items: flex-end;
+  justify-content: flex-end;
+  width: 56px;
+  height: 64px;
+  padding: 0 6px 7px 0;
+  border: 0;
+  border-radius: 100% 0 12px 0;
+  background: linear-gradient(135deg, transparent 31%, #dfd4c1 54%, #f4e7d4 57%);
+  color: var(--accent-hover);
+  font-size: .82rem;
+  font-weight: 700;
+}
+.adoption-book-edge:hover { background: linear-gradient(135deg, transparent 25%, #cebea9 52%, #f0e0ca 56%); }
+.adoption-book-turn {
+  position: absolute;
+  inset: 0 0 0 50%;
+  z-index: 3;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.adoption-book-turn-front, .adoption-book-turn-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.adoption-book-turn-back { transform: rotateY(180deg); border-radius: 12px 2px 2px 12px; box-shadow: inset 9px 0 16px #68526033; }
+
+.adoption-book-nav {
+  margin-top: 18px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(7px, 2vw, 20px);
+}
+.adoption-book-position { color: var(--muted); text-align: center; font-size: .88rem; }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .adoption-book-edge { display: flex; }
+  .adoption-book-mouse-tip { display: inline; }
+}
+
+@media (max-width: 620px) {
+  .adoption-book-frame { border-width: 6px 6px 10px; }
+  .adoption-book-spread { grid-template-columns: minmax(0,1fr); min-height: 0; }
+  .adoption-book-portrait {
+    grid-row: 1;
+    padding: 22px clamp(18px, 5vw, 28px) 10px;
+    border-radius: 13px 16px 0 0;
+    background-image: url(assets/paper-grain-alpha.webp);
+  }
+  .adoption-book-copy {
+    padding: 14px 17px 21px;
+    border-radius: 0 0 13px 15px;
+    background-image: url(assets/garden/daisies.webp), url(assets/paper-grain-alpha.webp);
+    background-position: right 8px bottom 9px, center;
+    background-size: 50px auto, auto;
+    background-repeat: no-repeat, repeat;
+  }
+  .adoption-book-copy h3 { margin: 5px 0 7px; }
+  .adoption-book-traits { margin-top: 9px; }
+  .adoption-book-nav button { padding-inline: 9px; flex: 0 0 auto; }
+  .adoption-book-edge, .adoption-book-mouse-tip { display: none; }
+  .adoption-book-turn { inset: 0; transform-origin: left center; overflow: hidden; }
+  .adoption-book-turn-front { align-content: start; border-radius: 13px; }
+}

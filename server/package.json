@@ -1,0 +1,14 @@
+{
+  "name": "maoliang-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "猫良 · 给小猫安个家 — 后端服务 (Express + SQLite)",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

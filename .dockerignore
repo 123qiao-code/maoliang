@@ -1,0 +1,8 @@
+.git
+.gitignore
+server/node_modules
+server/maoliang.db
+server/maoliang.db-wal
+server/maoliang.db-shm
+server/npm-debug.log*
+preview
